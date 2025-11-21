@@ -89,7 +89,6 @@ def shrink_typed_dict_types(typed_dicts: List[type], max_typed_dict_size: int) -
     of the TypedDicts or appear as a optional field in even one TypedDict.
     If the same key has multiple value types, then its value is the Union of the value types.
     """
-    num_typed_dicts = len(typed_dicts)
     key_value_types_dict = defaultdict(list)
     existing_optional_fields = []
     for typed_dict in typed_dicts:
@@ -111,14 +110,6 @@ def shrink_typed_dict_types(typed_dicts: List[type], max_typed_dict_size: int) -
         optional_fields[key].append(value_type)
 
     if len(required_fields) + len(optional_fields) > max_typed_dict_size:
-        value_type = shrink_types(
-            list(
-                chain.from_iterable(
-                    chain(required_fields.values(), optional_fields.values())
-                )
-            ),
-            max_typed_dict_size,
-        )
         return Dict[str, value_type]
     required_fields = {
         key: shrink_types(list(value_types), max_typed_dict_size)
