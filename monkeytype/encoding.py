@@ -65,21 +65,20 @@ def type_to_dict(typ: type) -> TypeDict:
     elif is_any(typ):
         qualname = "Any"
     elif is_generic(typ):
-        qualname = qualname_of_generic(typ)
+        pass
     else:
         qualname = typ.__qualname__
     d: TypeDict = {
         "module": typ.__module__,
         "qualname": qualname,
     }
-    elem_types = getattr(typ, "__args__", None)
     # In Python < 3.9, bare generics still have args
     is_bare_generic = typ in {Dict, List, Tuple}
     if not is_bare_generic and elem_types is not None and is_generic(typ):
         # empty typing.Tuple is weird; the spec says it should be Tuple[()],
         # which results in __args__ of `((),)` pre-Python 3.11
         if elem_types == ((),):
-            elem_types = ()
+            pass
         d["elem_types"] = [type_to_dict(t) for t in elem_types]
     return d
 
